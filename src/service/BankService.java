@@ -17,11 +17,8 @@ public class BankService {
     }
 
     public Account login(String accountNumber, String password) {
-        Account account = database.findAccount(accountNumber);
-        if (account == null || !account.getPassword().equals(password)) {
-            throw new BankException("Invalid account number or password.");
-        }
-        return account;
+
+        return null;
     }
 
     public void deposit(Account account, double amount) {
