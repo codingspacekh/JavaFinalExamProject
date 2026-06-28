@@ -72,10 +72,21 @@ public class BankDatabase {
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             // TODO: Handle find account by accountNumber
             // Step1: set the accountNumber to the statement
+            statement.setString(1, accountNumber);
+            try (ResultSet rs = statement.executeQuery())  {
+                if (!rs.next()) {
+                    return null;
+                }
+                return new Account(
+                            rs.getString("account_number"),
+                            rs.getString("password"),
+                            rs.getString("account_name"),
+                            rs.getDouble("balance")
+                        );
+            }
             // Step2: try to get the ResultSet by execute the query
             //      Step2.a: check if there is no next result, if yes then return null
             //      Step2.b: return the account object from the result set
-            return null;
         } catch (SQLException e) {
             throw new RuntimeException("Unable to read account", e);
         }
@@ -96,7 +107,15 @@ public class BankDatabase {
         //      Step1.b: execute the update on statement
         // Step2: catch the SQLException
         //      Step2.a: throw the RuntimeException: unable to save account
-
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, account.getAccountNumber());
+            statement.setString(2, account.getPassword());
+            statement.setString(3, account.getAccountName());
+            statement.setDouble(4, account.getBalance());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Unable to save account");
+        }
     }
 
     public void addTransaction(Transaction transaction) {
@@ -111,6 +130,18 @@ public class BankDatabase {
         //      Step1.b: execute the update on statement
         // Step2: catch the SQLException
         //      Step2.a: throw the RuntimeException: unable to save transaction
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, transaction.getTransactionId());
+            statement.setString(2, transaction.getAccountNumber());
+            statement.setString(3, transaction.getType().name());
+            statement.setDouble(4, transaction.getAmount());
+            statement.setDouble(5, transaction.getBalanceAfter());
+            statement.setString(6, transaction.getRelatedAccountNumber());
+            statement.setString(7, transaction.getTimestamp().toString());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Unable to save transaction", e);
+        }
 
     }
 
@@ -127,12 +158,13 @@ public class BankDatabase {
         // Step1: try the PreparedStatement of the above SQL
         //      Step1.a: set the data to the statement in order: accountNumber
         //      Step1.b: try to get the result set by executing the statement
-        //          // Loop through the result set to add the each result to the result list
+        //          // Loop through the result set to add each result to the result list
         //          Step1.a.i: while there is next result
         //          Step1.a.ii: get the data from the result set by its field name and add it to the result list
         //
         // Step2: catch the SQLException
         //      Step2.a: throw the RuntimeException: unable to save account
+
 
         return result;
     }
